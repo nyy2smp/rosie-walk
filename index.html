@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rosie's Walk Picker</title>
+<meta name="theme-color" content="#0e5a7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rosie Walk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, warm porch-side helper; one glance on a phone before grabbing the leash
+   IDEA: a park trail sign at dusk: lake-blue board, sunset-orange arrow pointing to tonight's pick
+   PICTURE: two trip ribbons on one clock: drive there, walk, drive home, so the shorter car time is obvious
+   COLOUR and TYPE: lake blue field, sand board, sunset orange accent; Baloo 2 titles, Nunito Sans text
+   LAYOUT: blue band (live status, verdict, ribbons, controls), then the "when to leave" chart, then map links */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#0d1a22);--ink:light-dark(#13222b,#eef4f6);--mute:light-dark(#5d6b72,#9fb0b8);--line:light-dark(#eadfcd,#24343d);--card:light-dark(#ffffff,#13242e);--lake:#0e5a7a;--lake2:#0a4660;--sun:#ff8a3d;--sand:#f6e7cc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.sign{background:linear-gradient(180deg,var(--lake),var(--lake2));color:#fff;padding-top:calc(clamp(22px,4vw,56px) + env(safe-area-inset-top))}
+.foot{padding-bottom:calc(clamp(22px,4vw,56px) + env(safe-area-inset-bottom))}
+.keyf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.keyf input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:text}
+.keyf button{border:2px solid var(--lake);color:var(--ink);font-weight:700}
+.card a.plain{color:inherit}
+h1{font:800 clamp(32px,6vw,50px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:800 clamp(24px,3.4vw,32px)/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px}
+.sub{margin:0 0 10px;opacity:.9;max-width:62ch}
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;font-size:14px}
+.pill{background:rgba(0,0,0,.25);border-radius:99px;padding:5px 12px}
+.pill.live{background:#1f9d55;font-weight:800}.pill.warn{background:var(--sun);color:#13222b;font-weight:700}
+.status button{min-height:36px;font-size:14px}
+.board{background:var(--sand);color:#13222b;border-radius:18px;padding:18px 20px 16px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.arrow{flex:none;background:var(--sun);color:#13222b;font:800 clamp(28px,5vw,40px)/1 "Baloo 2",sans-serif;padding:10px 34px 8px 18px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.verdict p{margin:0;font-size:17px;max-width:46ch}.verdict b{font-weight:800}
+.rib{margin:12px 0 4px}
+.rib .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
+.rib .hd span:last-child{font-weight:600;color:#5d6b72}
+.bar{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:6px 0 4px;background:#e9d8b8}
+.bar i{display:flex;align-items:center;justify-content:center;font:700 13px/1 "Nunito Sans",sans-serif;font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.bar .d{background:#d4621f}.bar .w{background:#2a7fa6}.bar .pad{background:transparent}
+.rib .tm{font-size:14px;color:#3f4d54;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rib .tm span{white-space:nowrap}
+.rib .tm .dl{color:#a2400f;font-weight:700}
+.tagw{background:var(--sun);border-radius:99px;font-size:12px;padding:1px 9px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.key{display:flex;gap:16px;font-size:13px;color:#5d6b72;margin-top:8px;flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctrl label{font-weight:700;margin-right:2px}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.35);padding:0 12px;cursor:pointer;background:transparent;color:inherit}
+button[aria-pressed=true]{background:#fff;color:var(--lake2);border-color:#fff;font-weight:800}
+input[type=time]{background:#fff;color:#13222b;border-color:#fff;cursor:text}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.fig{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{color:var(--mute);font-size:14px;margin:4px 0 14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h3{font:800 22px/1.1 "Baloo 2",sans-serif;margin:0 0 2px}
+.card .sp{color:var(--mute);font-size:14px;margin:0 0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:15px}
+.links a:hover{border-color:var(--sun)}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.verdict{gap:10px}.arrow{padding-right:30px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:flex-basis .35s ease}}
+</style></head><body>
+
+<header class="sign band"><div class="wrap">
+<h1>Where should Rosie walk tonight?</h1>
+<p class="sub" id="sub">Hamlin or Celebration, based on the drive there and back from home in Sereno.</p>
+<div class="status" aria-live="polite"><span class="pill" id="src">Typical-traffic estimate</span><span id="srcmsg"></span><button id="refresh" hidden>Refresh traffic</button></div>
+<div class="board" aria-live="polite">
+<div class="verdict"><div class="arrow" id="pick">…</div><p id="why"></p></div>
+<div id="ribs"></div>
+<div class="key"><span style="--c:#d4621f">Driving</span><span style="--c:#2a7fa6">Walking Rosie</span></div>
+</div>
+<div class="ctrl" role="group" aria-label="When you leave">
+<label>Leave:</label>
+<button data-off="0" aria-pressed="true">Now</button><button data-off="30" aria-pressed="false">In 30 min</button><button data-off="60" aria-pressed="false">In 1 hr</button>
+<input type="time" id="at" aria-label="Pick a leaving time">
+</div>
+<div class="ctrl" role="group" aria-label="Walk length">
+<label>Walk:</label>
+<button data-walk="30" aria-pressed="false">30 min</button><button data-walk="45" aria-pressed="true">45 min</button><button data-walk="60" aria-pressed="false">1 hr</button><button data-walk="90" aria-pressed="false">1½ hr</button>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>When to leave</h2>
+<p class="note" id="fignote">Total driving (there + back) by leaving time over the next four hours, with the walk length you picked. Lower is better; the dots are the time you chose.</p>
+<div class="fig" id="figbox"><svg id="fig" role="img" aria-label="Line chart of total driving minutes by leaving time for Hamlin and Celebration"></svg></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Open the route</h2>
+<p class="note">Once you've picked, open the route in your map app.</p>
+<div class="grid" id="cards"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="setup"><div class="wrap">
+<h2>Live traffic setup</h2>
+<div class="card">
+<p style="margin:0" id="keymsg">This app gets live drive times from TomTom. It needs a free TomTom API key, which you enter once here and which stays on this phone.</p>
+<ol style="margin:10px 0 0;padding-left:20px;font-size:15px">
+<li>Sign up free at <a class="plain" href="https://developer.tomtom.com/">developer.tomtom.com</a> (the free plan covers 2,500 requests a day, and each check uses 4).</li>
+<li>Open your Dashboard → Keys and copy the API key.</li>
+<li>Paste it below and tap Save.</li>
+</ol>
+<form class="keyf" id="keyform"><label for="key" style="font-weight:700">TomTom key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key"><button type="submit">Save</button><button type="button" id="keyclr">Remove</button></form>
+</div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+<p style="margin:0 0 6px">Live times come from TomTom: the drive there for the time you leave, and the drive home for the moment the walk ends. The ribbons and verdict use those numbers when TomTom answers. Each drive is checked again every 5 minutes, when you reopen the app, when you change the time or walk length, or when you tap Refresh.</p>
+<p style="margin:0">The four-hour chart uses typical patterns: about 26–29 min each way to Celebration (I-4 / US-192) and 30–31 min to Hamlin (SR 429 Western Expressway, a toll road) in light traffic. Extra time is added for the weekday morning and 3:30–7 PM rush, which is worst heading home on Fridays, and for weekend afternoons. Celebration's route is hit harder. When TomTom is live, the chart is scaled to match tonight's live numbers. Times are planning estimates. Drive by what your map app shows.</p>
+</div></footer>
+
+<script>
+{
+// Optional: put your TomTom key here instead of entering it in the app. This repo is public, so anyone could see a key put here.
+const TOMTOM_KEY="";
+const REFRESH_MS=5*60000;
+const HOME="3349 Sonder Dr, Davenport, FL 33896",HOMEC=[-81.5391287,28.2254139];
+const T=[
+{id:"cel",name:"Celebration",spot:"Downtown lakefront on Lake Rianhard (Market St & Front St)",dest:"Market St, Celebration, FL 34747",c:[-81.5407518,28.3186583],base:[26,29],sens:.95,via:"I-4 / US-192"},
+{id:"ham",name:"Hamlin",spot:"Hamlin Town Center on Lake Hancock, Winter Garden",dest:"14000 Shoreside Way, Winter Garden, FL 34787",c:[-81.6223922,28.4722509],base:[30,31],sens:.45,via:"SR 429 Western Expressway (toll)"}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let st={off:0,at:null,walk:45},live={},liveAt=null,busy=false,retried=false,reqId=0,key=TOMTOM_KEY;
+try{key=localStorage.getItem("rosieKey")||TOMTOM_KEY}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("rosie")||"null");if(s&&s.walk)st.walk=s.walk}catch(e){}
+const save=()=>{try{localStorage.setItem("rosie",JSON.stringify({walk:st.walk}))}catch(e){}};
+const g=(x,m,w)=>Math.exp(-(((x-m)/w)**2));
+function rush(d,dir){const h=d.getHours()+d.getMinutes()/60,w=d.getDay();
+ if(w===0||w===6)return .22*g(h,14,3);
+ let pm=.55*g(h,17.25,1.15);if(dir===1)pm*=1.15;if(w===5)pm*=1.15;return .35*g(h,8,.9)+pm}
+const est=(t,dir,d)=>Math.round(t.base[dir]*(1+t.sens*rush(d,dir)));
+const add=(d,m)=>new Date(d.getTime()+m*60000);
+function trip(t,start,useLive){const L=useLive&&live[t.id];
+ const out=L?L.out:est(t,0,start),arr=add(start,out),lb=add(arr,st.walk),back=L?L.back:est(t,1,lb);
+ return{t,start,out,arr,lb,back,home:add(lb,back),drive:out+back,delay:L?L.delay:null,live:!!L}}
+const fmt=d=>d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const hm=m=>m<60?m+" min":Math.floor(m/60)+" hr"+(m%60?" "+m%60+" min":"");
+function startTime(){if(st.at){const [h,m]=st.at.split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d<add(new Date(),-30))d.setDate(d.getDate()+1);return d}return add(new Date(),st.off)}
+
+function render(){
+ const s=startTime(),trips=T.map(t=>trip(t,s,true)),[c,h]=trips,diff=h.drive-c.drive,win=diff>=0?c:h,lose=win===c?h:c,gap=Math.abs(diff);
+ $("#sub").textContent=`Leaving ${st.at||st.off?"at "+fmt(s):"now ("+fmt(s)+")"} on ${s.toLocaleDateString([],{weekday:"long"})}, walking ${hm(st.walk)}, from home in Sereno.`;
+ if(gap<5){$("#pick").textContent="Either";$("#why").innerHTML=`<b>About even.</b> Celebration ${c.drive} min of driving vs Hamlin ${h.drive} min. Pick whichever walk you're in the mood for.`}
+ else{$("#pick").textContent=win.t.name;$("#why").innerHTML=`<b>${gap} fewer minutes in the car</b> than ${lose.t.name}: ${win.drive} min round trip vs ${lose.drive}. Home by ${fmt(win.home)}.`}
+ const span=Math.max(...trips.map(x=>(x.home-s)/60000));
+ $("#ribs").innerHTML=trips.map(x=>{const p=m=>(m/span*100).toFixed(2)+"%",tot=(x.home-s)/60000;
+  return `<div class="rib"><div class="hd"><span>${x.t.name}${gap>=5&&x===win?'<span class="tagw">Less driving</span>':""}</span><span>${x.drive} min driving · ${x.t.via}</span></div>
+  <div class="bar"><i class="d" style="flex-basis:${p(x.out)}">${x.out>=12?x.out+" min":""}</i><i class="w" style="flex-basis:${p(st.walk)}">${st.walk>=25?"Walk":""}</i><i class="d" style="flex-basis:${p(x.back)}">${x.back>=12?x.back+" min":""}</i><i class="pad" style="flex-basis:${p(span-tot)}"></i></div>
+  <div class="tm"><span>Arrive ${fmt(x.arr)}</span><span>Head home ${fmt(x.lb)}</span><span>Home ${fmt(x.home)}</span>${x.delay>=2?`<span class="dl">${x.delay} min of traffic delay</span>`:""}</div></div>`}).join("");
+ $$("[data-off]").forEach(b=>b.setAttribute("aria-pressed",!st.at&&+b.dataset.off===st.off));
+ $$("[data-walk]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.walk===st.walk));
+ draw();
+}
+
+function setSrc(kind,msg,btn){const p=$("#src");p.className="pill"+(kind==="live"?" live":kind==="warn"?" warn":"");
+ p.textContent=kind==="live"?"Live from TomTom":kind==="load"?"Checking TomTom…":"Typical-traffic estimate";
+ $("#srcmsg").textContent=msg||"";const r=$("#refresh");r.hidden=!btn;r.textContent=btn||"Refresh traffic"}
+
+async function route(from,to,when){
+ const ll=p=>p[1]+","+p[0];
+ const dep=when&&when-Date.now()>120000?when.toISOString().replace(/\.\d+Z$/,"Z"):"now";
+ const url=`https://api.tomtom.com/routing/1/calculateRoute/${ll(from)}:${ll(to)}/json?traffic=true&travelMode=car&routeType=fastest&departAt=${encodeURIComponent(dep)}&key=${encodeURIComponent(key)}`;
+ let r;try{r=await fetch(url)}catch(e){throw{code:"network",retryable:true}}
+ if(r.status===401||r.status===403)throw{code:"badkey"};
+ if(r.status===429)throw{code:"limit"};
+ if(!r.ok)throw{code:"server",retryable:r.status>=500};
+ const j=await r.json(),s=j&&j.routes&&j.routes[0]&&j.routes[0].summary;
+ if(!s||!(Number(s.travelTimeInSeconds)>0))throw{code:"noroute"};
+ return{min:Math.round(Number(s.travelTimeInSeconds)/60),delay:Math.round((Number(s.trafficDelayInSeconds)||0)/60)}}
+async function fetchLive(){
+ if(!key){setSrc("warn","Add your free TomTom key below to get live traffic.","Set up live traffic");return}
+ if(busy)return;busy=true;const my=++reqId,s=startTime();setSrc("load","");
+ try{
+  const res=await Promise.all(T.map(async t=>{const o=await route(HOMEC,t.c,s);const lb=add(s,o.min+st.walk);const b=await route(t.c,HOMEC,lb);return[t.id,{out:o.min,back:b.min,delay:o.delay+b.delay}]}));
+  if(my!==reqId)return;live=Object.fromEntries(res);liveAt=new Date();retried=false;
+  setSrc("live","Updated "+fmt(liveAt),"Refresh traffic");
+ }catch(e){if(my!==reqId)return;live={};const c=e&&e.code;
+  if(e&&e.retryable&&!retried){retried=true;busy=false;setTimeout(()=>fetchLive(),(e.retryAfterMs||1500)+Math.random()*1000);return}
+  if(c==="badkey")setSrc("warn","TomTom didn't accept the key. Check it below.","Set up live traffic");
+  else if(c==="limit")setSrc("warn","Today's free TomTom limit is used up. Showing estimates.","Try again");
+  else if(c==="network")setSrc("warn","No connection to TomTom. Showing estimates.","Try again");
+  else setSrc("warn","Couldn't get a route from TomTom just now.","Try again");
+ }finally{if(my===reqId)busy=false;render()}
+}
+let deb;const relive=()=>{clearTimeout(deb);if(key)deb=setTimeout(()=>fetchLive(),500)};
+
+const gm=(o,d)=>`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=driving`;
+$("#cards").innerHTML=T.map(t=>`<div class="card"><h3>${t.name}</h3><p class="sp">${t.spot}</p>
+ <div class="links"><a href="${gm(HOME,t.dest)}">Google Maps: there ↗</a><a href="${gm(t.dest,HOME)}">Google Maps: back ↗</a><a href="https://waze.com/ul?ll=${t.c[1]},${t.c[0]}&navigate=yes">Waze ↗</a></div></div>`).join("");
+
+function draw(){
+ const s=$("#fig"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const narrow=W<520;
+ const now=new Date(),t0=new Date(now);t0.setMinutes(Math.floor(now.getMinutes()/15)*15,0,0);
+ const pts=Array.from({length:17},(_,i)=>add(t0,i*15)),sel=startTime();
+ const ser=T.map(t=>{const k=live[t.id]?trip(t,sel,true).drive/trip(t,sel,false).drive:1;return{t,v:pts.map(d=>Math.round(trip(t,d,false).drive*k))}});
+ $("#fignote").textContent=`Total driving (there + back) by leaving time over the next four hours, with a ${hm(st.walk)} walk. Lower is better; the dots are the time you chose.${Object.keys(live).length?" Typical pattern, scaled to match the live TomTom times.":" Typical-traffic pattern."}`;
+ const all=ser.flatMap(x=>x.v),lo=Math.floor((Math.min(...all)-5)/10)*10,hi=Math.ceil((Math.max(...all)+5)/10)*10;
+ const m={l:narrow?34:44,r:narrow?92:116,t:18,b:34};
+ const X=i=>m.l+i/16*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ const col={cel:"#d4621f",ham:"#2a7fa6"};let o="";
+ for(let v=lo;v<=hi;v+=10)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${m.l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`;
+ pts.forEach((d,i)=>{if(i%(narrow?8:4))return;o+=`<text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".65">${fmt(d)}</text>`});
+ if(!narrow)o+=`<text x="${m.l}" y="${m.t-5}" font-size="12" fill="currentColor" opacity=".6">min driving</text>`;
+ const ends=ser.map(x=>({y:Y(x.v[16])}));if(Math.abs(ends[0].y-ends[1].y)<16){const a=ends[0].y<ends[1].y?0:1,mid=(ends[0].y+ends[1].y)/2;ends[a].y=mid-8;ends[1-a].y=mid+8}
+ ser.forEach((x,k)=>{o+=`<polyline fill="none" stroke="${col[x.t.id]}" stroke-width="3" stroke-linejoin="round" points="${x.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
+  o+=`<text x="${W-m.r+8}" y="${ends[k].y+4}" font-size="13" font-weight="700" fill="${col[x.t.id]}">${x.t.name} ${x.v[16]}</text>`});
+ const si=(sel-t0)/900000;
+ if(si>=0&&si<=16){o+=`<line x1="${X(si)}" x2="${X(si)}" y1="${m.t}" y2="${H-m.b}" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/>`;
+  T.forEach(t=>{const v=trip(t,sel,true).drive;o+=`<circle cx="${X(si)}" cy="${Y(v)}" r="6" fill="${col[t.id]}" stroke="#fff" stroke-width="2"><title>${t.name}: ${v} min driving</title></circle>`})}
+ s.innerHTML=o;
+}
+
+$$("[data-off]").forEach(b=>b.addEventListener("click",()=>{st.off=+b.dataset.off;st.at=null;$("#at").value="";live={};render();relive()}));
+$$("[data-walk]").forEach(b=>b.addEventListener("click",()=>{st.walk=+b.dataset.walk;save();live={};render();relive()}));
+$("#at").addEventListener("change",e=>{st.at=e.target.value||null;live={};render();relive()});
+$("#refresh").addEventListener("click",()=>{retried=false;if(!key){$("#setup").scrollIntoView({behavior:"smooth"});$("#key").focus();return}fetchLive()});
+const keyUI=()=>{$("#key").value="";$("#key").placeholder=key?"Key saved on this phone":"Paste your key";$("#keyclr").hidden=!key};
+$("#keyform").addEventListener("submit",e=>{e.preventDefault();const v=$("#key").value.trim();if(!/^[A-Za-z0-9_-]{16,64}$/.test(v)){$("#keymsg").textContent="That doesn't look like a TomTom key. Copy it again from your TomTom Dashboard → Keys.";return}
+ key=v;try{localStorage.setItem("rosieKey",v)}catch(err){}keyUI();$("#keymsg").textContent="Key saved on this phone. Checking live traffic now.";retried=false;fetchLive();window.scrollTo({top:0,behavior:"smooth"})});
+$("#keyclr").addEventListener("click",()=>{key=TOMTOM_KEY;try{localStorage.removeItem("rosieKey")}catch(e){}live={};keyUI();render();fetchLive()});
+const stale=()=>!liveAt||Date.now()-liveAt>REFRESH_MS;
+const tm=setInterval(()=>{if(!st.at)render();if(key&&stale()&&!st.at&&!st.off&&!document.hidden)fetchLive()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();if(key&&stale())fetchLive()}});
+const ro=new ResizeObserver(draw);ro.observe($("#figbox"));
+keyUI();render();fetchLive();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body></html>
